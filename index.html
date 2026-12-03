@@ -23,7 +23,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.85;font-size:17px;-webkit-font-smoothing:antialiased}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 a{color:var(--ocean);text-underline-offset:3px}
 a:hover{color:var(--teal)}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
@@ -59,8 +59,8 @@ nav.top li a.active,nav.top li a:hover{background:var(--ocean);color:#fff}
 .btn.ghost:hover{background:rgba(255,255,255,.12);color:#fff}
 .hero .portrait{position:relative;z-index:1;align-self:end;justify-self:center;width:min(420px,100%)}
 .hero .portrait img{filter:drop-shadow(0 20px 30px rgba(0,0,0,.35))}
-.hero .bubble{position:absolute;z-index:3;top:16%;left:-52%;background:#fff;color:var(--ink);border-radius:18px;padding:12px 16px;font-family:var(--serif);font-weight:700;font-size:16px;line-height:1.5;box-shadow:var(--shadow);max-width:230px}
-.hero .bubble:after{content:"";position:absolute;right:-10px;top:40%;border:10px solid transparent;border-left-color:#fff;border-right:0}
+.hero .bubble{position:absolute;z-index:3;top:4%;right:-12%;left:auto;background:#fff;color:var(--ink);border-radius:18px;padding:12px 16px;font-family:var(--serif);font-weight:700;font-size:16px;line-height:1.5;box-shadow:var(--shadow);max-width:230px}
+.hero .bubble:after{content:"";position:absolute;left:-10px;top:55%;border:10px solid transparent;border-right-color:#fff;border-left:0}
 /* sections */
 section{padding:88px 0;position:relative}
 section.alt{background:var(--paper2)}
@@ -246,11 +246,12 @@ footer a{color:#ffd29e}
 .objectives .n{font-family:var(--serif);font-weight:900;font-size:34px;color:var(--teal);line-height:1}
 .objectives b{display:block;font-family:var(--serif);font-size:18px;margin:6px 0;color:var(--ocean2)}
 .objectives span{font-size:14.5px;color:var(--ink2);line-height:1.65;display:block}
+@media (max-width:1240px){.hero .bubble{display:none!important}}
 @media (max-width:980px){
   .hero .wrap{grid-template-columns:1fr;min-height:auto}
   .hero .copy{padding-bottom:20px}
   .hero .portrait{width:300px}
-  .hero .bubble{left:-40%;top:8%;font-size:14px}
+  .hero .bubble{right:-30%;top:0;font-size:14px}
   .g3,.g4,.objectives,.tools,.breaks{grid-template-columns:repeat(2,1fr)}
   .modes{grid-template-columns:repeat(2,1fr)}
   .mode-panel,.shelter,.levels,.versus,.speaker,.two-fig{grid-template-columns:1fr}
@@ -353,7 +354,7 @@ footer a{color:#ffd29e}
     <div class="speaker">
       <div class="ph"><img src="img/speaker.webp" alt="郭俊麟老師插畫肖像" loading="lazy"></div>
       <div>
-        <p style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(--ocean2);margin-bottom:4px">郭俊麟 <span style="font-size:17px;color:var(--muted);font-weight:600">Jin-Lin Kuo</span></p>
+        <p style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(--ocean2);margin-bottom:4px">郭俊麟 <span style="font-size:17px;color:var(--muted);font-weight:600">Chun-Lin Kuo</span></p>
         <ul>
           <li>國立東華大學臺灣文化學系副教授、人文創新與社會實踐研究中心主任</li>
           <li>日本慶應義塾大學博士</li>
@@ -755,9 +756,9 @@ footer a{color:#ffd29e}
     {name:'參考地圖轉繪 Image-to-Image',src:'既有地圖（例如 Google 地圖截圖）',role:'風格轉換者',ctl:2,risk:3,
      note:'AI 依既有地圖轉換風格，但可能發生空間變形：道路、界線、地名與比例可能在重繪中被改變。',slide:'map-04',cap:'參考地圖轉繪：淡江大橋'},
     {name:'GIS × AI 協作 GIS-assisted Cartography',src:'GIS 確立的向量／圖層資料',role:'視覺設計顧問',ctl:3,risk:2,
-     note:'GIS 確立資料，AI 輔助設計；需控制視覺加工的程度。示範：〈壽豐鄉文化資產類型及分布位置圖〉由 GIS 底圖出發，AI 協助美化版面。',slide:'map-05',cap:'GIS×AI：壽豐鄉文化資產分布圖'},
+     note:'GIS 確立資料，AI 輔助設計；需控制視覺加工的程度。示範：在 QGIS 中以政府開放資料（國土測繪中心機場點位）為基礎，AI 協助資料整合、符號與標註設計，圖面仍由 GIS 渲染。',slide:'map-06',cap:'GIS×AI：QGIS 中的 AI 協作製圖'},
     {name:'代理式 GIS Agentic GIS',src:'開放資料與 GIS 工具（由 AI 代理人呼叫）',role:'流程執行者',ctl:3,risk:2,
-     note:'AI 代理人呼叫 GIS 工具完成空間處理與製圖輸出，需驗證自動化流程。示範：在 QGIS 中以 AI 外掛下載國土測繪中心機場資料、轉換座標並完成符號化。',slide:'map-06',cap:'Agentic GIS：QGIS 中的 AI 代理'}
+     note:'AI 代理人呼叫 GIS 工具完成空間處理與製圖輸出，需驗證自動化流程。示範：〈2026 花蓮縣長選舉地圖〉由 AI 代理人下載中選會資料、計算得票率、接合 GeoJSON 圖層並發布為互動地圖，人負責定義指標與檢核。',slide:'map-07',cap:'Agentic GIS：2026 花蓮縣長選舉地圖'}
   ];
   const panel=document.getElementById('modePanel');
   const meter=(n,cls)=>'<div class="meter '+(cls||'')+'">'+[1,2,3,4].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</div>';
@@ -825,7 +826,7 @@ footer a{color:#ffd29e}
 
   /* ---------- gallery ---------- */
   const titles={
-    'map-01':'四種製圖模式','map-02':'文字生圖示範：淡江大橋','map-03':'參考：Google 地圖','map-04':'參考地圖轉繪：淡江大橋','map-05':'GIS×AI：壽豐鄉文化資產分布圖','map-06':'代理式 GIS：QGIS 中的 AI','map-07':'2026 花蓮縣長選舉地圖','map-08':'與 AI 代理人協作的製圖紀錄','map-09':'地圖畫得漂亮就代表正確嗎？','map-10':'從 AI 畫地圖到 AI 使用地理資訊製圖',
+    'map-01':'四種製圖模式','map-02':'文字生圖示範：淡江大橋','map-03':'參考：Google 地圖','map-04':'參考地圖轉繪：淡江大橋','map-05':'GIS×AI：壽豐鄉文化資產分布圖','map-06':'GIS×AI：QGIS 中的 AI 協作製圖','map-07':'代理式 GIS：2026 花蓮縣長選舉地圖','map-08':'與 AI 代理人協作的製圖紀錄','map-09':'地圖畫得漂亮就代表正確嗎？','map-10':'從 AI 畫地圖到 AI 使用地理資訊製圖',
     'geoai-01':'從地圖工具到地方智慧','geoai-02':'什麼是 GeoAI？','geoai-03':'傳統 GIS 教學的三大模組','geoai-04':'GeoAI 的學習地圖','geoai-05':'GeoAI 的三個功能取向','geoai-06':'感知與監測','geoai-07':'從歷史地圖判釋到 AI 智慧搜尋','geoai-08':'開放博物館線上展','geoai-09':'操作代理：太魯閣步道','geoai-10':'Taipei GPS Art','geoai-11':'為什麼通用 AI 不一定懂花蓮？','geoai-12':'《續修吉安鄉志》的數位應用','geoai-13':'第二部分：GeoAI 進入花蓮防災現場','geoai-14':'災害現場真正缺少的','geoai-15':'從災情資料到可行動的地圖','geoai-16':'有資料，為什麼仍然用不上？','geoai-17':'最近的避難所，不一定最適合','geoai-18':'精確座標之外的地方知識','geoai-19':'決策支援，而非答案機器','geoai-20':'第三部分：從 AI for GIS 到 GIS for AI','geoai-21':'GeoAI 的發展轉向','geoai-22':'防災 GeoAI 的五個難題','geoai-23':'日本防災 AI 的發展','geoai-24':'SIP4D','geoai-25':'SOCDA','geoai-26':'SIP4D-GAI','geoai-27':'2026 年 GeoAI 研究會','geoai-28':'第 1 回：理解空間關係','geoai-29':'第 2 回：人介入程度','geoai-30':'第 3 回：治理核心','geoai-31':'第 4 回：最低要求','geoai-32':'從哪裡受災到誰需要什麼','geoai-33':'AI 是智慧幕僚，不是決策者','geoai-34':'讓 GeoAI 走向在地行動'};
   const all=Object.keys(titles);
   const group=k=>k.startsWith('map')?'p1':(+k.split('-')[1]<=19?'p2':'p3');
