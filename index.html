@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從地圖工具到地方智慧｜GeoAI 理論、實務與日本防災治理的啟示</title>
+<meta name="description" content="郭俊麟老師於東華大學通識課程「AI未來應用與趨勢探索：洄瀾的智慧未來」專題演講之課後研讀網站：AI 如何繪製地圖、GeoAI 理論與實務、從 AI for GIS 到 GIS for AI、日本防災治理經驗與延伸學習。">
+<meta property="og:title" content="從地圖工具到地方智慧：GeoAI 理論、實務與日本防災治理的啟示">
+<meta property="og:description" content="國立東華大學通識課程專題演講｜講者：郭俊麟（臺灣文化學系副教授）">
+<meta property="og:image" content="slides/geoai-01.webp">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M4 52 L22 22 L32 36 L42 18 L60 52 Z' fill='%231b7f79'/><circle cx='46' cy='14' r='6' fill='%23e08a3c'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f2e9; --paper2:#efe8da; --ink:#1c2a33; --ink2:#4a5a63; --muted:#7b8a90;
+  --ocean:#0e4a6b; --ocean2:#0a3550; --teal:#1b7f79; --forest:#3f6b45; --sun:#e08a3c; --coral:#c8553d;
+  --line:#d9d0bf; --card:#fffdf8; --shadow:0 10px 30px -14px rgba(14,74,107,.35);
+  --serif:"Noto Serif TC","Songti TC",serif; --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --maxw:1160px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.85;font-size:17px;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--ocean);text-underline-offset:3px}
+a:hover{color:var(--teal)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+/* progress + nav */
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--sun));width:0;z-index:60}
+nav.top{position:sticky;top:0;z-index:50;background:rgba(246,242,233,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:18px;height:60px}
+nav.top .brand{font-family:var(--serif);font-weight:700;color:var(--ocean);text-decoration:none;white-space:nowrap;font-size:16px;display:flex;align-items:center;gap:8px}
+nav.top .brand svg{width:26px;height:26px}
+nav.top ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none}
+nav.top ul::-webkit-scrollbar{display:none}
+nav.top li a{display:block;padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--ink2);font-size:14.5px;white-space:nowrap}
+nav.top li a.active,nav.top li a:hover{background:var(--ocean);color:#fff}
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,#0a3550 0%,#0e4a6b 45%,#1b7f79 100%)}
+.hero .mountains{position:absolute;inset:auto 0 0 0;width:100%;height:58%;pointer-events:none}
+.hero .contours{position:absolute;inset:0;opacity:.13;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:end;min-height:640px;padding-top:56px}
+.hero .copy{padding:40px 0 96px;position:relative;z-index:2;align-self:center}
+.eyebrow{display:inline-flex;gap:10px;align-items:center;font-size:14px;letter-spacing:.08em;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:999px}
+.eyebrow b{color:#ffd29e;font-weight:700}
+.hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(34px,5.2vw,60px);line-height:1.22;margin:22px 0 10px;letter-spacing:.02em;text-shadow:0 4px 24px rgba(0,0,0,.25)}
+.hero h1 em{font-style:normal;color:#ffd29e}
+.hero .sub{font-family:var(--serif);font-size:clamp(18px,2.2vw,24px);opacity:.95;margin:0 0 26px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:15px;opacity:.95}
+.meta span{display:flex;gap:8px;align-items:center}
+.meta svg{width:18px;height:18px;flex:none}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:700;text-decoration:none;font-size:15px;border:1.5px solid transparent;cursor:pointer;font-family:var(--sans)}
+.btn.primary{background:var(--sun);color:#1c2a33}
+.btn.primary:hover{background:#f0a058;color:#1c2a33}
+.btn.ghost{border-color:rgba(255,255,255,.6);color:#fff;background:transparent}
+.btn.ghost:hover{background:rgba(255,255,255,.12);color:#fff}
+.hero .portrait{position:relative;z-index:1;align-self:end;justify-self:center;width:min(420px,100%)}
+.hero .portrait img{filter:drop-shadow(0 20px 30px rgba(0,0,0,.35))}
+.hero .bubble{position:absolute;z-index:3;top:16%;left:-52%;background:#fff;color:var(--ink);border-radius:18px;padding:12px 16px;font-family:var(--serif);font-weight:700;font-size:16px;line-height:1.5;box-shadow:var(--shadow);max-width:230px}
+.hero .bubble:after{content:"";position:absolute;right:-10px;top:40%;border:10px solid transparent;border-left-color:#fff;border-right:0}
+/* sections */
+section{padding:88px 0;position:relative}
+section.alt{background:var(--paper2)}
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:end;margin-bottom:38px}
+.sec-no{font-family:var(--serif);font-weight:900;font-size:76px;line-height:.9;color:transparent;-webkit-text-stroke:1.5px var(--teal);grid-row:span 2}
+.sec-kicker{font-size:14px;letter-spacing:.14em;color:var(--teal);font-weight:700}
+h2{font-family:var(--serif);font-size:clamp(26px,3.4vw,38px);line-height:1.35;margin:0;color:var(--ocean2)}
+h3{font-family:var(--serif);font-size:23px;line-height:1.45;margin:48px 0 14px;color:var(--ocean2)}
+h4{font-size:17px;margin:0 0 6px;color:var(--ocean)}
+p{margin:0 0 1em}
+.lead{font-size:19px;color:var(--ink2);max-width:860px}
+.why{border-left:4px solid var(--sun);background:var(--card);padding:16px 22px;border-radius:0 14px 14px 0;margin:22px 0 8px;max-width:900px;box-shadow:var(--shadow)}
+.why b{color:var(--coral)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;box-shadow:var(--shadow)}
+.card p{margin:0;color:var(--ink2);font-size:15.5px}
+.card .tag{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.06em;padding:2px 10px;border-radius:999px;background:#e3f0ee;color:var(--teal);margin-bottom:8px}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:13px;background:#fbe7d4;color:#8a4a12;font-weight:700}
+/* figure */
+figure.slide{margin:26px 0;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);cursor:zoom-in}
+figure.slide img{width:100%;aspect-ratio:16/9;object-fit:cover}
+figure.slide figcaption{font-size:14px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.two-fig{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.two-fig figure.slide{margin:0}
+/* tabs (map modes) */
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.modes button{font-family:var(--sans);text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;cursor:pointer;transition:.2s}
+.modes button .n{font-family:var(--serif);font-weight:900;font-size:26px;color:var(--teal);line-height:1}
+.modes button .t{font-weight:700;font-size:16px;display:block;margin-top:6px;color:var(--ink)}
+.modes button .e{font-size:13px;color:var(--muted);font-style:italic}
+.modes button[aria-selected="true"]{border-color:var(--teal);background:var(--teal);box-shadow:var(--shadow)}
+.modes button[aria-selected="true"] .n,.modes button[aria-selected="true"] .t,.modes button[aria-selected="true"] .e{color:#fff}
+.mode-panel{display:grid;grid-template-columns:1fr 1.1fr;gap:26px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:14px;box-shadow:var(--shadow)}
+.mode-panel dl{margin:0;display:grid;grid-template-columns:96px 1fr;gap:10px 14px;font-size:15.5px}
+.mode-panel dt{font-weight:700;color:var(--teal)}
+.mode-panel dd{margin:0;color:var(--ink2)}
+.meter{display:flex;gap:4px;margin-top:4px}
+.meter i{width:22px;height:8px;border-radius:4px;background:#e4ddcf}
+.meter i.on{background:var(--coral)}
+.meter.ctl i.on{background:var(--teal)}
+.mode-panel figure.slide{margin:0}
+/* checks */
+.checks{counter-reset:c}
+.checks .card{position:relative;padding-top:46px}
+.checks .card:before{counter-increment:c;content:"0" counter(c);position:absolute;top:14px;left:22px;font-family:var(--serif);font-weight:900;color:var(--sun);font-size:22px}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;margin:20px 0}
+.flow .step{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px;text-align:center;position:relative;margin-right:26px}
+.flow .step:last-child{margin-right:0}
+.flow .step:not(:last-child):after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--teal);font-weight:900;font-size:20px}
+.flow .step b{display:block;font-family:var(--serif);color:var(--ocean2);font-size:17px}
+.flow .step span{font-size:13.5px;color:var(--ink2);line-height:1.6;display:block;margin-top:4px}
+.flow.big .step{background:linear-gradient(180deg,#fff,#f3efe4)}
+.flow.big .step:nth-child(6){background:var(--teal);color:#fff;border-color:var(--teal)}
+.flow.big .step:nth-child(6) b,.flow.big .step:nth-child(6) span{color:#fff}
+/* three functions */
+.fn .card{border-top:6px solid var(--teal)}
+.fn .card:nth-child(2){border-top-color:var(--ocean)}
+.fn .card:nth-child(3){border-top-color:var(--sun)}
+.fn .q{font-family:var(--serif);font-weight:700;color:var(--ocean2);font-size:17px;margin:8px 0}
+.fn .warn{margin-top:12px;font-size:14px;background:#fff4e8;border-radius:10px;padding:8px 12px;color:#8a4a12}
+.fn h4{font-family:var(--serif);font-size:24px;color:var(--ink)}
+/* shelter */
+.shelter{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:start}
+.toggle{display:inline-flex;border:1.5px solid var(--teal);border-radius:999px;overflow:hidden;margin-bottom:14px}
+.toggle button{border:0;background:transparent;padding:8px 16px;font-family:var(--sans);font-weight:700;color:var(--teal);cursor:pointer;font-size:14.5px}
+.toggle button.on{background:var(--teal);color:#fff}
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+table.cmp th,table.cmp td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp thead th{background:var(--ocean);color:#fff}
+table.cmp tr.hide{display:none}
+.verdict{margin-top:14px;padding:14px 18px;border-radius:12px;font-weight:700;transition:.25s}
+.verdict.a{background:#e3f0ee;color:var(--teal)}
+.verdict.b{background:#fbe7d4;color:#8a4a12}
+/* quote */
+.quote{font-family:var(--serif);font-size:clamp(20px,2.4vw,27px);line-height:1.6;color:var(--ocean2);border:0;margin:30px 0;padding:26px 30px;background:var(--card);border-radius:18px;position:relative;box-shadow:var(--shadow)}
+.quote:before{content:"“";position:absolute;top:-28px;left:16px;font-size:90px;color:var(--sun);line-height:1}
+.quote small{display:block;font-family:var(--sans);font-size:14px;color:var(--muted);margin-top:8px}
+/* compare AI for GIS vs GIS for AI */
+.versus{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:stretch}
+.versus .card h4{font-family:var(--serif);font-size:26px}
+.versus .mid{display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center}
+.versus .mid span{background:var(--ocean);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;white-space:nowrap}
+.versus ul{margin:10px 0 0;padding-left:1.2em;color:var(--ink2);font-size:15.5px}
+/* five problems */
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.five .card{text-align:center;padding:18px 12px}
+.five .card b{display:block;font-family:var(--serif);font-size:20px;color:var(--ocean2)}
+.five .card .num{font-family:var(--serif);font-weight:900;color:var(--sun);font-size:28px;line-height:1}
+/* timeline */
+.timeline{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.timeline:before{content:"";position:absolute;left:0;right:0;top:26px;height:3px;background:linear-gradient(90deg,var(--teal),var(--ocean))}
+.timeline .node{position:relative;padding-top:52px}
+.timeline .node:before{content:"";position:absolute;top:16px;left:14px;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--teal)}
+.timeline .node .when{position:absolute;top:0;left:44px;font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.05em}
+.timeline .card h4{font-family:var(--serif);font-size:20px}
+/* levels */
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.ladder{display:flex;flex-direction:column-reverse;gap:8px}
+.ladder button{display:flex;align-items:center;gap:14px;text-align:left;font-family:var(--sans);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;transition:.2s}
+.ladder button:nth-child(1){margin-right:30%}.ladder button:nth-child(2){margin-right:20%}.ladder button:nth-child(3){margin-right:10%}
+.ladder button .lv{font-family:var(--serif);font-weight:900;font-size:20px;color:var(--teal);min-width:72px}
+.ladder button.on{background:var(--ocean);border-color:var(--ocean);color:#fff}
+.ladder button.on .lv{color:#ffd29e}
+.level-detail{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.risk{height:10px;border-radius:5px;background:#e4ddcf;overflow:hidden;margin:6px 0 14px}
+.risk i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--coral));transition:width .35s}
+/* lessons */
+.lesson{display:grid;grid-template-columns:56px 1fr;gap:16px;padding:20px 0;border-bottom:1px dashed var(--line)}
+.lesson:last-child{border-bottom:0}
+.lesson .k{font-family:var(--serif);font-weight:900;font-size:34px;color:var(--teal);line-height:1}
+.lesson .jp{font-size:14px;color:var(--muted)}
+.lesson .tw{margin-top:6px}
+.lesson .tw b{color:var(--coral)}
+/* breaks */
+.breaks{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.breaks .card{border-left:5px solid var(--coral)}
+.breaks .card h4{font-family:var(--serif);font-size:19px}
+/* reading cards */
+.reads{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.read{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);text-decoration:none;color:var(--ink);transition:transform .2s}
+.read:hover{transform:translateY(-3px);color:var(--ink)}
+.read .src{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.05em}
+.read h4{font-family:var(--serif);font-size:19px;color:var(--ocean2);margin:6px 0 4px;line-height:1.5}
+.read .who{font-size:14px;color:var(--muted);margin-bottom:10px}
+.read ul{margin:0;padding-left:1.1em;font-size:15px;color:var(--ink2)}
+.read .go{margin-top:auto;padding-top:14px;font-weight:700;font-size:14.5px;color:var(--ocean)}
+.read .think{margin-top:12px;background:#f3efe4;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink2)}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.tools a{background:var(--ocean);color:#fff;border-radius:14px;padding:16px;text-decoration:none;font-size:14.5px;line-height:1.55}
+.tools a b{display:block;font-family:var(--serif);font-size:17px;margin-bottom:4px}
+.tools a:hover{background:var(--teal);color:#fff}
+/* glossary */
+.gloss{display:grid;grid-template-columns:repeat(2,1fr);gap:0 30px}
+.gloss details{border-bottom:1px solid var(--line);padding:12px 0}
+.gloss summary{cursor:pointer;font-weight:700;color:var(--ocean2);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.gloss summary::-webkit-details-marker{display:none}
+.gloss summary:after{content:"＋";color:var(--teal)}
+.gloss details[open] summary:after{content:"－"}
+.gloss details p{margin:8px 0 0;font-size:15.5px;color:var(--ink2)}
+/* quiz */
+.quiz .q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:16px;box-shadow:var(--shadow)}
+.quiz .q h4{font-size:17px;color:var(--ink)}
+.quiz .opts{display:grid;gap:8px;margin-top:10px}
+.quiz .opts button{font-family:var(--sans);text-align:left;font-size:15.5px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.quiz .opts button:hover{border-color:var(--teal)}
+.quiz .opts button.right{background:#e3f0ee;border-color:var(--teal)}
+.quiz .opts button.wrong{background:#fbe2dc;border-color:var(--coral)}
+.quiz .fb{display:none;margin-top:10px;font-size:15px;color:var(--ink2);background:#f3efe4;padding:10px 14px;border-radius:10px}
+.quiz .fb.show{display:block}
+.score{font-family:var(--serif);font-size:20px;color:var(--ocean2);font-weight:700}
+.reflect ol{padding-left:1.3em}
+.reflect li{margin-bottom:12px}
+/* speaker */
+.speaker{display:grid;grid-template-columns:300px 1fr;gap:36px;align-items:center}
+.speaker .ph{background:radial-gradient(circle at 50% 70%,#1b7f79 0,#0e4a6b 60%,#0a3550 100%);border-radius:24px 24px 120px 24px;overflow:hidden;padding-top:24px}
+.speaker ul{padding-left:1.1em;color:var(--ink2)}
+/* gallery */
+.gtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.gtabs button{font-family:var(--sans);border:1.5px solid var(--ocean);background:transparent;color:var(--ocean);padding:6px 16px;border-radius:999px;cursor:pointer;font-weight:700;font-size:14px}
+.gtabs button.on{background:var(--ocean);color:#fff}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gallery button{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:zoom-in;background:#fff;position:relative}
+.gallery button img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.gallery button span{position:absolute;left:6px;bottom:6px;background:rgba(10,53,80,.85);color:#fff;font-size:12px;padding:1px 8px;border-radius:6px}
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(8,24,34,.94);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+#lb.open{display:flex}
+#lb img{max-height:86vh;max-width:96vw;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#lb .cap{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#dfe9ee;font-size:14px}
+#lb button{position:absolute;z-index:2;background:rgba(255,255,255,.12);color:#fff;border:0;width:48px;height:48px;border-radius:50%;font-size:22px;cursor:pointer}
+#lb .x{top:16px;right:16px}#lb .pv{left:16px;top:50%}#lb .nx{right:16px;top:50%}
+footer{background:var(--ocean2);color:#cfdde4;padding:46px 0 40px;font-size:14.5px}
+footer a{color:#ffd29e}
+.toTop{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;background:var(--sun);color:var(--ink);display:none;align-items:center;justify-content:center;text-decoration:none;font-weight:900;box-shadow:var(--shadow);z-index:40}
+.toTop.show{display:flex}
+.note{font-size:14px;color:var(--muted)}
+.objectives{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}
+.objectives a{text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);transition:transform .2s}
+.objectives a:hover{transform:translateY(-3px)}
+.objectives .n{font-family:var(--serif);font-weight:900;font-size:34px;color:var(--teal);line-height:1}
+.objectives b{display:block;font-family:var(--serif);font-size:18px;margin:6px 0;color:var(--ocean2)}
+.objectives span{font-size:14.5px;color:var(--ink2);line-height:1.65;display:block}
+@media (max-width:980px){
+  .hero .wrap{grid-template-columns:1fr;min-height:auto}
+  .hero .copy{padding-bottom:20px}
+  .hero .portrait{width:300px}
+  .hero .bubble{left:-40%;top:8%;font-size:14px}
+  .g3,.g4,.objectives,.tools,.breaks{grid-template-columns:repeat(2,1fr)}
+  .modes{grid-template-columns:repeat(2,1fr)}
+  .mode-panel,.shelter,.levels,.versus,.speaker,.two-fig{grid-template-columns:1fr}
+  .five{grid-template-columns:repeat(2,1fr)}
+  .timeline{grid-template-columns:1fr 1fr}
+  .timeline:before{display:none}
+  .gallery{grid-template-columns:repeat(3,1fr)}
+  .speaker .ph{max-width:300px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  section{padding:64px 0}
+  .g2,.g3,.g4,.objectives,.tools,.reads,.gloss,.breaks,.timeline{grid-template-columns:1fr}
+  .sec-no{font-size:54px}
+  .flow .step{flex-basis:100%;margin-right:0;margin-bottom:26px}
+  .flow .step:not(:last-child):after{content:"↓";right:50%;top:auto;bottom:-25px;transform:translateX(50%)}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  .ladder button:nth-child(n){margin-right:0}
+  .hero .bubble{display:none}
+  .hero .portrait{width:220px}
+  .hero h1{font-size:31px}
+  .eyebrow{display:block;font-size:12.5px;border-radius:12px;letter-spacing:.03em}
+  .hero .copy{padding:24px 0 10px}
+  .mode-panel dl{grid-template-columns:80px 1fr}
+}
+@media print{nav.top,#progress,.toTop,.gallery,.gtabs,.cta{display:none!important}section{padding:30px 0}.hero{color:#000;background:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav class="top" aria-label="主要導覽">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 52 L22 22 L32 36 L42 18 L60 52 Z" fill="#1b7f79"/><circle cx="46" cy="14" r="6" fill="#e08a3c"/></svg>GeoAI × 洄瀾</a>
+    <ul>
+      <li><a href="#intro">講題</a></li>
+      <li><a href="#part1">一、AI 如何繪製地圖</a></li>
+      <li><a href="#part2">二、GeoAI 理論與實務</a></li>
+      <li><a href="#part3">三、AI for GIS → GIS for AI</a></li>
+      <li><a href="#part4">四、延伸學習</a></li>
+      <li><a href="#review">課後研讀</a></li>
+      <li><a href="#slides">投影片</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <svg class="contours" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="1">
+      <path d="M-20 120 C120 60 260 160 400 110 S680 40 820 100"/><path d="M-20 160 C120 100 260 200 400 150 S680 80 820 140"/>
+      <path d="M-20 200 C140 150 280 240 420 190 S690 120 820 180"/><path d="M-20 240 C140 190 300 280 440 230 S700 160 820 220"/>
+      <ellipse cx="620" cy="200" rx="90" ry="50"/><ellipse cx="620" cy="200" rx="60" ry="32"/><ellipse cx="620" cy="200" rx="30" ry="15"/>
+      <ellipse cx="160" cy="300" rx="120" ry="60"/><ellipse cx="160" cy="300" rx="80" ry="38"/>
+    </g>
+  </svg>
+  <svg class="mountains" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 260 L120 170 L200 210 L330 90 L430 180 L520 120 L640 210 L760 110 L880 190 L990 130 L1110 220 L1240 150 L1440 230 L1440 400 L0 400Z" fill="#0b3a55" opacity=".55"/>
+    <path d="M0 300 L150 220 L260 260 L380 180 L500 250 L620 200 L760 270 L900 210 L1040 280 L1180 230 L1300 270 L1440 250 L1440 400 L0 400Z" fill="#0d5a63" opacity=".7"/>
+    <path d="M0 340 C200 320 340 350 520 330 S900 300 1080 330 1300 320 1440 330 L1440 400 L0 400Z" fill="#1b7f79"/>
+    <path d="M0 362 C180 352 360 372 540 360 S900 346 1100 362 1320 356 1440 360" fill="none" stroke="#bfe4dd" stroke-width="2" opacity=".6"/>
+    <path d="M0 380 C200 372 380 390 560 380 S920 368 1120 382 1330 376 1440 380" fill="none" stroke="#bfe4dd" stroke-width="1.5" opacity=".45"/>
+  </svg>
+  <div class="wrap">
+    <div class="copy">
+      <span class="eyebrow">東華通識｜AI 未來應用與趨勢探索：<b>洄瀾的智慧未來</b></span>
+      <h1>從地圖工具到<em>地方智慧</em></h1>
+      <p class="sub">GeoAI 理論、實務與日本防災治理的啟示</p>
+      <div class="meta">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>講者：郭俊麟 副教授</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>2026 年 12 月 4 日</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>國立東華大學</span>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="#intro">開始研讀 ↓</a>
+        <a class="btn ghost" href="#slides">瀏覽全部投影片</a>
+      </div>
+    </div>
+    <div class="portrait">
+      <div class="bubble">AI 不只是幫忙畫地圖，<br>而是逐漸理解空間、地方與行動。</div>
+      <img src="img/speaker.webp" alt="郭俊麟老師手持麥克風演講的插畫肖像" width="800" height="982">
+    </div>
+  </div>
+</header>
+
+<!-- INTRO -->
+<section id="intro">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">00</div><div class="sec-kicker">ABOUT THIS TALK</div><h2>講題緣起與研讀指引</h2></div>
+    <p class="lead">0403 之後，花蓮人都知道防災不是別人的事。地圖加上 AI（GeoAI）能做的比想像多：哪裡的坡地在動、災害來時往哪撤、資源該放哪裡。郭俊麟老師剛整理完日本 GeoAI 的發展路徑，回頭看臺灣的智慧防災治理還缺什麼。</p>
+    <div class="why">本講座的核心命題：<b>GeoAI 的關鍵不在於「AI 會不會畫地圖」，而在於 AI 能否在可信資料與地方知識的支撐下，理解空間關係，並協助人做出可負責的行動。</b></div>
+
+    <div class="objectives">
+      <a href="#part1"><span class="n">01</span><b>引言：AI 如何繪製地圖</b><span>四種 AI 製圖模式；視覺合理不等於地理正確；馬太鞍溪堰塞湖故事地圖。</span></a>
+      <a href="#part2"><span class="n">02</span><b>先備知識：GeoAI 理論與實務</b><span>GeoAI 的三個功能取向，以及它如何進入花蓮防災現場。</span></a>
+      <a href="#part3"><span class="n">03</span><b>核心主題：從 AI for GIS 到 GIS for AI</b><span>從資料處理走向空間推理；日本兩條發展路徑與對臺灣的啟示。</span></a>
+      <a href="#part4"><span class="n">04</span><b>延伸學習：六場業師講座</b><span>平台、測繪、SAR 監測、數位孿生與地下地質的實務現場。</span></a>
+    </div>
+
+    <h3>講者介紹</h3>
+    <div class="speaker">
+      <div class="ph"><img src="img/speaker.webp" alt="郭俊麟老師插畫肖像" loading="lazy"></div>
+      <div>
+        <p style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(--ocean2);margin-bottom:4px">郭俊麟 <span style="font-size:17px;color:var(--muted);font-weight:600">Jin-Lin Kuo</span></p>
+        <ul>
+          <li>國立東華大學臺灣文化學系副教授、人文創新與社會實踐研究中心主任</li>
+          <li>日本慶應義塾大學博士</li>
+          <li>長期主持花東韌性防災與地方創生研究，是把地圖用進防災現場的人</li>
+          <li>近期協助花蓮縣政府公務人員 GIS／GeoAI 教育訓練，並製作「馬太鞍溪堰塞湖應變及監測圖資」系列故事地圖</li>
+        </ul>
+        <p class="note">本網站依講者簡報及花蓮縣政府 GeoAI 教育訓練紀錄整理，供修課同學課後研讀。點選任一投影片可放大檢視。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 1 -->
+<section id="part1" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">01</div><div class="sec-kicker">INTRODUCTION · HOW AI DRAWS MAPS</div><h2>引言：AI 如何繪製地圖？</h2></div>
+    <p class="lead">多數同學對 GIS 的印象停留在高中地理課本。生成式 AI 的出現，讓「畫一張地圖」變得前所未有地容易——但容易，不代表正確。我們先從 AI 製圖的四種模式談起，作為理解 GeoAI 的背景。</p>
+
+    <h3>四種 AI 製圖模式：差異不在漂亮，而在資料來源與可驗證性</h3>
+    <p>四種模式的差別，在於<strong>地理資訊從哪裡來、AI 扮演什麼角色，以及人類控制的範圍</strong>，而不是單純的技術高低。點選下方各模式比較：</p>
+    <div class="modes" role="tablist" aria-label="四種AI製圖模式">
+      <button role="tab" aria-selected="true" data-mode="0"><span class="n">01</span><span class="t">文字生成</span><span class="e">Text-to-Image</span></button>
+      <button role="tab" aria-selected="false" data-mode="1"><span class="n">02</span><span class="t">參考地圖轉繪</span><span class="e">Image-to-Image</span></button>
+      <button role="tab" aria-selected="false" data-mode="2"><span class="n">03</span><span class="t">GIS × AI 協作</span><span class="e">GIS-assisted Cartography</span></button>
+      <button role="tab" aria-selected="false" data-mode="3"><span class="n">04</span><span class="t">代理式 GIS</span><span class="e">Agentic GIS</span></button>
+    </div>
+    <div class="mode-panel" id="modePanel" role="tabpanel" aria-live="polite"></div>
+
+    <h3>地圖畫得漂亮，就代表地理資訊正確嗎？</h3>
+    <p>影像生成路徑（參考地圖 → AI 重繪 → 新影像）可能悄悄改變道路、界線、地名與比例；GIS 資料約束路徑（GIS 資料 → AI 風格建議 → GIS 渲染）則保留可檢查的幾何與屬性。檢驗一張 AI 地圖，可以從四個面向著手：</p>
+    <div class="grid g4 checks">
+      <div class="card"><h4>地理正確性</h4><p>位置、界線、屬性是否正確？</p></div>
+      <div class="card"><h4>製圖表達</h4><p>符號、分類、圖例是否清楚？</p></div>
+      <div class="card"><h4>資料溯源</h4><p>資料來源與處理過程能否追溯？</p></div>
+      <div class="card"><h4>人機責任</h4><p>哪些工作由 AI 完成？誰負責檢查？</p></div>
+    </div>
+    <blockquote class="quote">視覺合理，不等於地理正確；可驗證的資料與方法，才是可信地圖的基礎。<small>— 簡報〈地圖畫得漂亮，就代表地理資訊正確嗎？〉</small></blockquote>
+
+    <div class="two-fig">
+      <figure class="slide" data-src="slides/map-09.webp"><img src="slides/thumb/map-09.webp" alt="地圖畫得漂亮就代表地理資訊正確嗎" loading="lazy"><figcaption><span>Visual Plausibility ≠ Geographic Accuracy</span><span>AI製圖 P.9</span></figcaption></figure>
+      <figure class="slide" data-src="slides/map-10.webp"><img src="slides/thumb/map-10.webp" alt="從AI畫地圖到AI使用地理資訊製圖" loading="lazy"><figcaption><span>GeoPackage × Agentic GIS × Human Oversight</span><span>AI製圖 P.10</span></figcaption></figure>
+    </div>
+
+    <h3>從「AI 畫地圖」到「AI 使用地理資訊製圖」</h3>
+    <div class="flow">
+      <div class="step"><b>GeoPackage</b><span>結構化地理資料：幾何、屬性、座標</span></div>
+      <div class="step"><b>AI Agent</b><span>任務規劃、工具調用、流程執行</span></div>
+      <div class="step"><b>GIS 製圖</b><span>分析、符號、版面</span></div>
+      <div class="step"><b>成果與處理紀錄</b><span>可追溯、可重現</span></div>
+    </div>
+    <p>流程中的每一步，最終都回到<strong>人類的驗證與修正</strong>（品質、方法、責任）。需注意：GeoPackage 是資料容器，不保證資料品質；AI Agent 也必須具備合適的 GIS 工具才能使用。<span class="pill">結語</span> AI 製圖的關鍵，不只是生成圖面，而是生產可信賴的地理資訊。</p>
+
+    <h3>實例：與 AI 代理人協作製作選舉地圖</h3>
+    <p>講者以 2026 縣市長選舉為例，與 AI 代理人分工完成互動式地圖：AI 每小時查詢中選會公告並下載資料、人定義指標（得票率＝候選人得票數 ÷ 有效票數）後由 AI 整表、接合 GeoJSON 圖層並發布至 GitHub Pages；人檢視初版、提出修改、實測回報，AI 除錯；最後將流程複製到另一縣市，宜蘭版不到五分鐘完成。</p>
+    <blockquote class="quote">技術操作可以外包，判斷的責任外包不了。<small>— 從核對原始資料、檢查 GIS 流程，到讀圖提問：城鄉之間的投票差異如何解釋？</small></blockquote>
+    <p><a href="https://jinlinkuo.github.io/hualien-election-2026/" target="_blank" rel="noopener">開啟〈花蓮縣長選舉互動地圖〉↗</a></p>
+
+    <h3>GIS 的另一面：整合資料、彙整圖資——馬太鞍溪堰塞湖</h3>
+    <p>2025 年 9 月 23 日馬太鞍溪堰塞湖溢流後，郭老師與東華強韌防災團隊製作「馬太鞍溪堰塞湖應變及監測圖資」系列故事地圖，將警戒資訊、避難收容、災害地圖與監測資料彙整於同一入口，持續更新。這展示了 GIS 不只是「畫圖」，更是<strong>在時間壓力下把分散資訊整合成可閱讀、可行動之情資</strong>的能力。</p>
+    <div class="tools" style="grid-template-columns:1fr 1fr">
+      <a href="https://arcg.is/1z5TPm2" target="_blank" rel="noopener"><b>馬太鞍溪堰塞湖應變及監測圖資 ↗</b>ArcGIS StoryMaps 合集｜NDHU 強韌防災團隊</a>
+      <a href="#read-3"><b>延伸：堰塞湖災情分析與應變技術</b>SAR 雷達監測、淹水深度分級與 StoryMap 整合（見第四單元）</a>
+    </div>
+  </div>
+</section>
+
+<!-- PART 2 -->
+<section id="part2">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">02</div><div class="sec-kicker">PREREQUISITES · GEOAI IN THEORY AND PRACTICE</div><h2>先備知識：從地圖工具到地方智慧</h2></div>
+    <p class="lead">本單元取材自郭老師為花蓮縣政府公務人員開設的 GeoAI 教育訓練。課程開場，老師直接拿起手機請 AI 說明「什麼是 GeoAI」——但真正的問題隨即浮現：AI 能辨識影像、找到地點，是否就代表它理解地方？</p>
+
+    <h3>什麼是 GeoAI？三個層次</h3>
+    <div class="flow">
+      <div class="step"><b>① 看見空間</b><span>辨識地理現象與位置（衛星影像、地形、建物、土地利用）</span></div>
+      <div class="step"><b>② 理解空間</b><span>分析關係、距離與可達性（醫療資源、災害潛勢）</span></div>
+      <div class="step"><b>③ 支援行動</b><span>轉化為決策與在地服務（災害應變、公共建設、治理決策）</span></div>
+    </div>
+    <div class="why">GeoAI 不只是讓 AI 看見地圖，而是讓它逐漸理解空間關係、地方脈絡，並協助公共治理行動。<b>知道座標，不等於理解地方</b>；資料、脈絡與行動必須一起思考。</div>
+
+    <h3>先打好地基：傳統 GIS 的三大模組</h3>
+    <div class="grid g3">
+      <div class="card"><span class="tag">模組一</span><h4>工具與空間資料類型</h4><p>認識 QGIS／ArcGIS、向量／影像／網格資料，以及政府開放資料、測量資料、衛星影像等來源。<br><b>學習目標：會用工具、看懂資料。</b></p></div>
+      <div class="card"><span class="tag">模組二</span><h4>空間資料庫的建置方法</h4><p>資料格式與座標系統；以 GeoPackage／PostGIS 建立標準化、結構化、可擴充、易共享的資料庫。<br><b>學習目標：建好資料、管好資料。</b></p></div>
+      <div class="card"><span class="tag">模組三</span><h4>視覺化與決策支援</h4><p>主題地圖與版面設計、疊圖／緩衝區／網路分析，應用於防災、環境、都市與地方發展。<br><b>學習目標：看見問題、支持決策。</b></p></div>
+    </div>
+    <p class="note" style="margin-top:12px">奠定 GIS 基礎，才能進一步結合 AI，發展 GeoAI 的更多可能。</p>
+
+    <h3>GeoAI 的三個功能取向</h3>
+    <div class="grid g3 fn">
+      <div class="card"><span class="tag">感知與預測型</span><h4>AI 看空間</h4><p class="q">哪裡有什麼？哪裡可能發生什麼？</p><p>以衛星影像、航照／無人機、感測器與既有圖資，辨識建物、農地、崩塌、淹水、河道變化與道路中斷。流程為影像蒐集 → AI 自動判釋 → 變化偵測 → 人工檢核。</p><div class="warn">辨識結果仍需檢核；留意資料時間、解析度與模型誤差。</div></div>
+      <div class="card"><span class="tag">操作與代理型</span><h4>AI 用 GIS</h4><p class="q">這個空間問題要怎麼分析？</p><p>AI 協助找資料、規劃流程、套疊分析、服務圈與路網分析。例：以 AI 代理人讀取步道公告、更新圖層屬性、套用符號，快速產出〈太魯閣國家公園步道開放概況〉圖。</p><div class="warn">AI 可以規劃，精確運算仍應交給 GIS；成果發布前須人工確認。</div></div>
+      <div class="card"><span class="tag">知識與地方型</span><h4>AI 理解地方</h4><p class="q">為什麼在這裡？這個地方為何形成現在的樣子？</p><p>整合人口、歷史、文化與產業，結合 GIS 結果解釋地方差異。例：以約六十萬字《續修吉安鄉志》為知識基礎建置「吉安鄉志 GPT」，限定知識來源與回答邊界。</p><div class="warn">解釋需有來源依據，並交代時間、尺度與地方脈絡。</div></div>
+    </div>
+
+    <div class="two-fig" style="margin-top:26px">
+      <figure class="slide" data-src="slides/geoai-07.webp"><img src="slides/thumb/geoai-07.webp" alt="從歷史地圖判釋到AI智慧搜尋" loading="lazy"><figcaption><span>案例：歷史地圖判釋與 MapCopilot</span><span>GeoAI P.7</span></figcaption></figure>
+      <figure class="slide" data-src="slides/geoai-09.webp"><img src="slides/thumb/geoai-09.webp" alt="操作代理：太魯閣步道開放概況圖" loading="lazy"><figcaption><span>操作代理：太魯閣步道開放概況圖</span><span>GeoAI P.9</span></figcaption></figure>
+    </div>
+    <p class="note">補充：「辨識地圖內容」（Map AI）與「搜尋地圖圖層」（如中研院 GIS 專題中心的 MapCopilot）是兩件不同的事；使用時都要查核地圖年代、來源與適用範圍。</p>
+
+    <h3>通用 AI 知道很多，但不一定「懂花蓮」</h3>
+    <p>在花蓮，一個村里的面積可能大於臺北的一個行政區；相鄰聚落之間可能存在不同的族群組成、信仰網絡與生活圈。網路上的錯誤敘述一旦被大量轉載，也可能成為 AI 回答的依據。講者以「搭直升機」比喻 AI 查找圖資：快速抵達，卻可能錯過沿途的小徑、舊社與環境細節——親自搜尋、核對年代、理解資料格式，是學習上必要的<strong>「摩擦力」</strong>。</p>
+
+    <h3>GeoAI 進入花蓮防災現場</h3>
+    <p>回顧 0403 地震等災害應變經驗，災害應變中心面臨的困境未必是「缺少系統」：</p>
+    <div class="grid g4">
+      <div class="card"><span class="tag">01</span><h4>資料格式不一</h4><p>Word、Excel、PDF、照片、文字訊息並存，難以快速整合比對。</p></div>
+      <div class="card"><span class="tag">02</span><h4>災情定位不清</h4><p>同一事件可能有不同的地點描述，難以準確定位與掌握範圍。</p></div>
+      <div class="card"><span class="tag">03</span><h4>資訊快速湧入</h4><p>訊息、照片與更新同時湧入，容易遺漏重要資訊。</p></div>
+      <div class="card"><span class="tag">04</span><h4>第一線人力不足</h4><p>公所同仁忙於疏散、搶通與物資配送，無暇登入另一套系統填報。</p></div>
+    </div>
+    <div class="why">導入 AI 的優先目標，不是要求第一線多填一套表單，而是<b>減輕資料整理負擔</b>，建立跨機關協作與平時可用的備援能力。</div>
+
+    <h3>有資料，為什麼災害發生時仍然用不上？</h3>
+    <p>災時所需的門牌與基礎圖資，部分其實早已存在於既有平台與業務資料庫。問題在於能否迅速回答三個問題：</p>
+    <div class="grid g3">
+      <div class="card"><span class="tag">可發現性</span><h4>找得到嗎？</h4><p>資料分散、缺乏目錄、不易搜尋。</p></div>
+      <div class="card"><span class="tag">時效性</span><h4>夠新嗎？</h4><p>版本混亂、更新不一、時效不足。</p></div>
+      <div class="card"><span class="tag">可用性</span><h4>用得上嗎？</h4><p>格式不一、欄位不清、難以轉換成現場可列印、可分享的地圖。</p></div>
+    </div>
+    <p style="margin-top:16px">換言之，<strong>GeoAI 的基礎不只是 AI，而是 AI-ready 的資料</strong>。課堂上的比喻是「準備食材」：與其讓 AI 到網路上找來源不明的資料，不如先把可信、最新且具業務意義的資料整理好。</p>
+
+    <h3>互動練習：最近的避難所，不一定最適合</h3>
+    <div class="shelter">
+      <div>
+        <div class="toggle" role="group" aria-label="判斷方式">
+          <button class="on" data-view="dist">只看直線距離</button>
+          <button data-view="full">納入可達性與風險</button>
+        </div>
+        <table class="cmp" id="shelterTbl">
+          <thead><tr><th>項目</th><th>A 避難所</th><th>B 避難所</th></tr></thead>
+          <tbody>
+            <tr><td>直線距離</td><td>較近</td><td>較遠</td></tr>
+            <tr class="x hide"><td>道路／橋梁</td><td>橋梁中斷，無法通行</td><td>路線可通行</td></tr>
+            <tr class="x hide"><td>周邊災害風險</td><td>靠近土石流潛勢區</td><td>相對安全</td></tr>
+            <tr class="x hide"><td>收容容量</td><td>約 50 人（接近飽和）</td><td>約 200 人（尚有空間）</td></tr>
+            <tr class="x hide"><td>特殊需求設施</td><td>設施較少</td><td>有無障礙設施，較適合</td></tr>
+          </tbody>
+        </table>
+        <div class="verdict a" id="verdict">判斷：前往 A 避難所（距離最近）</div>
+      </div>
+      <figure class="slide" data-src="slides/geoai-17.webp" style="margin:0"><img src="slides/thumb/geoai-17.webp" alt="最近的避難所不一定最適合" loading="lazy"><figcaption><span>某村落避難路線示意</span><span>GeoAI P.17</span></figcaption></figure>
+    </div>
+    <p style="margin-top:18px">我們需要 AI 回答的，不只是「避難所在哪裡」，而是<strong>「現在能不能到？到了之後是否安全？這個地方適不適合這個人？」</strong></p>
+
+    <h3>精確的座標之外，還需要地方知識</h3>
+    <p>GIS 告訴我們「設施在哪裡」，地方知識提醒我們「居民實際如何行動」。災害發生時，居民未必前往計畫書指定的收容處所，而可能選擇熟悉、信任的教會、廟宇或親友住宅。萬里溪的案例中，警戒線可能穿過同一聚落，但居民的照護與親屬關係不會隨線切開。花蓮市與吉安鄉之間的日夜人口流動、實際居住人口與戶籍人口的落差，也都是標準化圖層難以完整表達的資訊。</p>
+
+    <h3>讓地方知識 GPT 成為決策支援，而非答案機器</h3>
+    <div class="grid g2">
+      <div class="card" style="border-top:6px solid var(--coral)"><span class="tag" style="background:#fbe2dc;color:var(--coral)">✕ 答案機器</span><h4>「最需要投入地方創生資源的是：○○村！」</h4><p>沒有交代依據、忽略資料年份、容易造成誤解——看似方便，卻不是負責任的判斷。</p></div>
+      <div class="card" style="border-top:6px solid var(--teal)"><span class="tag">✓ 決策支援（AI 智慧幕僚）</span><h4>說明指標、年份、尺度、方法與不確定性</h4><p>協助拆解問題、跨冊整合資料、提出可檢視的分析框架；資源分配仍需結合業務專業、地方參與與行政權責共同決定。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PART 3 -->
+<section id="part3" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">03</div><div class="sec-kicker">CORE THEME · FROM AI FOR GIS TO GIS FOR AI</div><h2>核心主題：從 AI for GIS 到 GIS for AI</h2></div>
+    <p class="lead">GeoAI 的發展重點正在改變：從「讓 AI 幫助 GIS 處理資料」，走向「讓 GIS 成為 AI 理解世界的空間知識基盤」。日本的經驗提供了一條可供對照的路徑。</p>
+
+    <div class="versus">
+      <div class="card" style="border-top:6px solid var(--ocean)"><span class="tag">較成熟的應用</span><h4>AI for GIS</h4><p>讓 AI 幫助 GIS</p><ul><li>影像辨識（辨識地物）</li><li>自動數化（轉為向量）</li><li>資料處理（清理、整合）</li><li>地圖製作（視覺化呈現）</li></ul></div>
+      <div class="mid"><span>從處理到推理</span><span>從工具到治理</span><span>從資料到知識</span></div>
+      <div class="card" style="border-top:6px solid var(--teal)"><span class="tag">仍在發展中的能力</span><h4>GIS for AI</h4><p>讓 GIS 幫助 AI 理解世界</p><ul><li>空間關係（鄰近、影響）</li><li>道路可達性</li><li>上下游（流域關係）</li><li>時空變化（過去到未來）</li><li>地方脈絡（社會、環境）</li></ul></div>
+    </div>
+    <div class="why" style="margin-top:22px">提醒：<b>不要假設大型語言模型已具備可靠的地理推理能力</b>。推理結果仍需資料、方法與情境檢核；涉及高風險判斷時，仍須由人負責。</div>
+
+    <h3>為什麼防災是 GeoAI 最困難的測試場域？</h3>
+    <div class="five">
+      <div class="card"><span class="num">1</span><b>即時性</b><p>資料與情境快速改變</p></div>
+      <div class="card"><span class="num">2</span><b>不確定性</b><p>預測與警戒不可能完全準確</p></div>
+      <div class="card"><span class="num">3</span><b>空間連鎖性</b><p>上游、下游、道路與聚落彼此影響</p></div>
+      <div class="card"><span class="num">4</span><b>權責性</b><p>錯誤建議可能造成重大後果</p></div>
+      <div class="card"><span class="num">5</span><b>不平等性</b><p>不同地區與族群取得資訊的能力不同</p></div>
+    </div>
+    <p style="margin-top:14px">因此，防災 GeoAI 不能只評估模型準確率，也要評估<strong>治理與社會可用性</strong>。</p>
+
+    <h3>花蓮經驗：防災治理面對的四種「斷裂」</h3>
+    <div class="breaks">
+      <div class="card"><h4>資料斷裂</h4><p>不同機關資料格式、版本與權限不一。</p></div>
+      <div class="card"><h4>判斷斷裂</h4><p>專家模型、警戒範圍與判斷基準存在差異。</p></div>
+      <div class="card"><h4>溝通斷裂</h4><p>專業資訊與居民實際生活條件之間的落差。</p></div>
+      <div class="card"><h4>行動斷裂</h4><p>資訊未能轉換成撤離、照護、物資配送等措施。</p></div>
+    </div>
+    <p style="margin-top:14px">今日防災的問題已不完全是「缺少資料」，而是如何把大量、快速且彼此矛盾的資訊，及時整合、判讀、轉譯，送到真正需要採取行動的人手中。</p>
+
+    <h3>日本路徑一：防災 AI 與防災 DX——從「整合機關情資」走向「支援每一個人」</h3>
+    <div class="timeline">
+      <div class="node"><span class="when">2014–2019</span><div class="card"><h4>SIP4D</h4><p>跨機關災害資訊流通。解決的不是「沒有系統」，而是系統彼此不相通：以「資訊管線」（Information Pipeline）連接消防、道路、建物、醫療與地方通報資料，供 ISUT 與應變單位運用。</p></div></div>
+      <div class="node"><span class="when">2018–2021</span><div class="card"><h4>SOCDA</h4><p>雙向對話與社會動態資訊。居民不只是資訊接收者，也能回報淹水、斷水、火災與照片位置，由 AI 協助分類彙整——從單向發布走向動態災情認知。</p></div></div>
+      <div class="node"><span class="when">2022 之後</span><div class="card"><h4>防災 DX 官民共創</h4><p>政府、企業、學研與民間協作，透過協議、實證與社會實裝推進防災數位轉型。</p></div></div>
+      <div class="node"><span class="when">2025–2026</span><div class="card"><h4>SIP4D-GAI</h4><p>整合被災者資料、公部門資料與可信防災知識，結合生成式 AI，支援在宅避難者辨識、弱勢照護與生活重建。</p></div></div>
+    </div>
+    <p style="margin-top:18px"><span class="pill">演進方向</span> 從資料共享，到對話互動，再到個人與資源支援。空間資訊沒有消失，而是成為連結「人、場所、需求與資源」的基礎（Place-based support → Person-centered support）。</p>
+
+    <h3>日本路徑二：2026 年 GeoAI 研究會——四次會議，從概念走向實裝規格</h3>
+    <div class="timeline">
+      <div class="node"><span class="when">2/9 第 1 回｜概念</span><div class="card"><h4>理解空間關係</h4><p>資料格式 → 空間語意 → AI 推理。AI for GIS 已先行，GIS for AI 是未來方向；AI-Ready 資料是主要瓶頸。不是把經緯度直接丟給 AI，而是讓 AI 理解經緯度所代表的空間關係。</p></div></div>
+      <div class="node"><span class="when">3/27 第 2 回｜應用</span><div class="card"><h4>人介入程度分級</h4><p>提出類似自動駕駛的分級概念，並認為防災等多方利害關係場域最能展現 GeoAI 價值。</p></div></div>
+      <div class="node"><span class="when">4/20 第 3 回｜治理</span><div class="card"><h4>資料從哪裡來，錯了由誰負責？</h4><p>來源可信、模型可信、使用安全、決策責任：AI 提出建議，人工覆核，行政機關作成正式決定，並保存完整紀錄。</p></div></div>
+      <div class="node"><span class="when">5/25 第 4 回｜規格</span><div class="card"><h4>最低要做到什麼程度</h4><p>AI-Ready 資料最低要求、SLA 與責任界線；AI 至少應理解距離、理解比例尺、不把地圖只當一般圖片；GIS 教育轉型。</p></div></div>
+    </div>
+    <div class="why" style="margin-top:22px">政策問題逐漸由「GeoAI 能做什麼」轉向「<b>GeoAI 必須在什麼條件下才能被使用</b>」。當任何人都能生成地圖時，真正稀缺的是驗證、解釋與創造新應用的能力。</div>
+
+    <h3>互動：不同任務應允許 AI 介入到什麼程度？</h3>
+    <div class="levels">
+      <div class="ladder" id="ladder">
+        <button data-lv="0"><span class="lv">Level 1</span><span><b>自動辨識</b><br><small>影像分類、物件辨識、資料抽取</small></span></button>
+        <button data-lv="1"><span class="lv">Level 2</span><span><b>分析與提示</b><br><small>風險分析、異常偵測、方案推薦</small></span></button>
+        <button data-lv="2"><span class="lv">Level 3</span><span><b>決策支援</b><br><small>多情境比較、資源配置與避難建議</small></span></button>
+        <button data-lv="3"><span class="lv">Level 4</span><span><b>自律執行</b><br><small>自動操作、代理行動</small></span></button>
+      </div>
+      <div class="level-detail" id="levelDetail" aria-live="polite"></div>
+    </div>
+    <p style="margin-top:14px" class="note">原則：風險越高，人工介入與責任要求越高。防災與都市規劃具有多方利害關係人、高度不確定性、時間壓力與公共責任，因此成為 GeoAI 價值與風險最集中的測試場域。</p>
+
+    <h3>從「哪裡受災」走向「誰需要什麼」</h3>
+    <div class="grid g3">
+      <div class="card"><span class="tag">高齡者</span><h4>行動不便，需要更多協助</h4><p>避難協助（接送、引導）、慢性病藥品、輪椅與輔具。</p></div>
+      <div class="card"><span class="tag">在宅避難者</span><h4>選擇留在家，需要物資與資訊</h4><p>食物與飲水、備用電源與災情訊息、衛生清潔用品。</p></div>
+      <div class="card"><span class="tag">特殊照護家庭</span><h4>有特定照護需求</h4><p>嬰幼兒奶粉與尿布、慢性病管理與就醫協助、照護輔具。</p></div>
+    </div>
+    <p style="margin-top:14px">同一個警戒區，不代表相同的居民需求；同一張警戒圖，對不同家庭可能代表不同的支援方式。這類似醫療領域的「精準治療」。但也要記得：偏鄉高齡居民未必使用智慧型手機，豪雨中手指潮濕甚至難以操作觸控螢幕，最後一哩路仍可能仰賴廣播與村里長。個人資料的使用也須符合必要性與授權原則。</p>
+
+    <h3>日本經驗對臺灣的啟示（講者觀點整理）</h3>
+    <div class="card" style="padding:8px 26px">
+      <div class="lesson"><div class="k">1</div><div><b>從「再建一個平台」到「建立資訊管線」</b><div class="jp">日本：SIP4D 的核心不是一張總圖，而是可持續運作的 Information Pipeline。</div><div class="tw">對照：花蓮的困境常是「有資料卻用不上」。<b>優先建立資料目錄、版本管理與跨機關流通</b>，比增加新系統更迫切。</div></div></div>
+      <div class="lesson"><div class="k">2</div><div><b>AI-ready 資料是 GeoAI 的地基</b><div class="jp">日本：第 1、4 回研究會將 AI-Ready 資料視為主要瓶頸，並討論最低要求與 SLA。</div><div class="tw">對照：<b>資料要有標籤、詮釋資料與穩定的編碼</b>，AI 才能可靠地查詢與推理；地名、聚落等空間知識庫仍待建立。</div></div></div>
+      <div class="lesson"><div class="k">3</div><div><b>依風險分級人機介入，明確責任</b><div class="jp">日本：人介入程度分級；AI 提出建議、人工覆核、行政機關決定並保存紀錄。</div><div class="tw">對照：<b>AI 是智慧幕僚，不是決策者</b>。撤離時機與醫療資源配置等攸關生命的決策，必須由有權責者判斷並承擔。</div></div></div>
+      <div class="lesson"><div class="k">4</div><div><b>從場所管理走向以人為中心的支援</b><div class="jp">日本：SOCDA、SIP4D-GAI 讓居民成為情資的一部分，並連結個人需求與資源。</div><div class="tw">對照：花蓮的聚落關係、族群文化與生活圈，正是<b>將「哪裡受災」轉為「誰需要什麼」</b>的關鍵地方知識。</div></div></div>
+      <div class="lesson"><div class="k">5</div><div><b>培育 GIS + AI + 地方知識的跨域人才</b><div class="jp">日本：工具操作不再是唯一核心，需要判讀 AI 成果的能力。</div><div class="tw">對照：未來需要的不只是「會使用 AI 的人」，而是<b>能判斷 AI 結果是否合理</b>的第一線工作者——這也是各位修習本課程的意義。</div></div></div>
+    </div>
+
+    <h3>讓 GeoAI 真正走向在地行動</h3>
+    <div class="flow big">
+      <div class="step"><b>可信資料</b><span>確保品質與時效</span></div>
+      <div class="step"><b>空間分析</b><span>掌握災害風險與空間關係</span></div>
+      <div class="step"><b>地方知識</b><span>納入在地經驗與居民需求</span></div>
+      <div class="step"><b>AI 推理</b><span>整合資訊、提出可能方案</span></div>
+      <div class="step"><b>人機協作</b><span>專業判斷與行政權責把關</span></div>
+      <div class="step"><b>在地行動</b><span>轉化為具體措施</span></div>
+    </div>
+    <blockquote class="quote">我們需要的，不是一個替公務人員做決定的 AI，而是一個懂資料、懂空間，也逐漸懂地方的智慧幕僚。<small>— 郭俊麟，〈從地圖工具到地方智慧：GeoAI 理論與實務〉結語</small></blockquote>
+  </div>
+</section>
+
+<!-- PART 4 -->
+<section id="part4">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">04</div><div class="sec-kicker">FURTHER LEARNING · VOICES FROM PRACTICE</div><h2>延伸學習：六場 GIS 業師講座精華</h2></div>
+    <p class="lead">郭老師自 2025 年底起結合台灣地理資訊學會，在東華辦理六場 GIS 業師講座，精華內容改寫為活動側寫與講座報導。以下摘要每場的重點，並附上一個閱讀時可以帶著走的問題。</p>
+
+    <div class="reads">
+      <a class="read" id="read-1" href="https://ts.ndhu.edu.tw/p/406-1058-252818,r2736.php?Lang=zh-tw" target="_blank" rel="noopener">
+        <span class="src">活動側寫｜韌性防災・數位守護</span>
+        <h4>花蓮縣 GIS 平台的防救災實戰</h4>
+        <div class="who">臺灣世曦 黃靖媛工程師</div>
+        <ul><li>將縣府地理資訊整合應用平台定位為跨單位的「共同作戰畫面」</li><li>以建物為載體，對接建管、地籍與門牌資料</li><li>災後將 Excel 建物損害清冊空間化，追蹤修復進度</li></ul>
+        <div class="think">讀時想想：為什麼「門牌拆分、同名異址核對」這類資料清理，會決定災後補助能否順利進行？</div>
+        <span class="go">閱讀全文 ↗</span>
+      </a>
+      <a class="read" id="read-2" href="https://ts.ndhu.edu.tw/p/406-1058-252833,r2736.php?Lang=zh-tw" target="_blank" rel="noopener">
+        <span class="src">活動側寫｜韌性防災・數位守護</span>
+        <h4>氣候變遷與都市韌性</h4>
+        <div class="who">藏識科技 李錦昌副總</div>
+        <ul><li>強調建立自主 GIS 能力，確保緊急情境下系統可用</li><li>三維國家底圖、民生公共物聯網感測資料整合</li><li>無人機系統與飛行模擬器，支援 AI 訓練與防災全流程</li></ul>
+        <div class="think">讀時想想：災前、災中、災後三階段，各需要什麼樣的資料回饋機制？</div>
+        <span class="go">閱讀全文 ↗</span>
+      </a>
+      <a class="read" id="read-3" href="https://ts.ndhu.edu.tw/p/406-1058-252824,r2736.php?Lang=zh-tw" target="_blank" rel="noopener">
+        <span class="src">活動側寫｜韌性防災・數位守護</span>
+        <h4>馬太鞍溪堰塞湖災情分析與應變技術</h4>
+        <div class="who">互動國際 李昆穎技術經理</div>
+        <ul><li>以 SAR 合成孔徑雷達穿透雲霧監測，並與 Sentinel-1、Landsat 交叉驗證</li><li>淹水深度如同急診分級，決定資源投放順序</li><li>實際洪水抵達橋梁比模擬更快，凸顯多源資料校正模型的必要</li></ul>
+        <div class="think">讀時想想：為什麼講者建議以 StoryMap 取代自建大型 WebGIS 來應對一天多次更新的需求？</div>
+        <span class="go">閱讀全文 ↗</span>
+      </a>
+      <a class="read" id="read-4" href="https://ts.ndhu.edu.tw/p/406-1058-252829,r2736.php?Lang=zh-tw" target="_blank" rel="noopener">
+        <span class="src">活動側寫｜韌性防災・數位守護</span>
+        <h4>新型測繪空間資訊技術之介紹與應用</h4>
+        <div class="who">自強工程顧問 邱俊榮副總</div>
+        <ul><li>空載／無人機光達、傾斜攝影、多音束聲納等多載具測繪</li><li>0403 地震後以無人機建置太魯閣九曲洞厘米級三維模型</li><li>手機影像適合初步回報，工程判斷仍需測繪等級資料</li></ul>
+        <div class="think">讀時想想：高精度測繪被比喻為環境治理的「X 光與 MRI」，這個比喻說明了什麼？</div>
+        <span class="go">閱讀全文 ↗</span>
+      </a>
+      <a class="read" id="read-5" href="https://ts.ndhu.edu.tw/p/406-1058-265155,r2736.php?Lang=zh-tw" target="_blank" rel="noopener">
+        <span class="src">講座報導｜2026 Taiwan GIS Day</span>
+        <h4>從地表走向地下：GIS 與 GeoAI 如何支持韌性國土規劃？</h4>
+        <div class="who">捷連科技 陳家生副總經理｜與談：郭俊麟</div>
+        <ul><li>地質敏感區編碼制度，對 AI-ready data 的啟發</li><li>抗旱地下水找水潛力圖；AI 輔助海域地層判讀</li><li>WebGIS AI 代理人：以自然語言查詢與操作</li></ul>
+        <div class="think">讀時想想：AI 代理人若要回應「光復鄉」這類地名查詢，需要先建立什麼樣的空間知識庫？</div>
+        <span class="go">閱讀全文 ↗</span>
+      </a>
+      <a class="read" id="read-6" href="https://ts.ndhu.edu.tw/p/406-1058-265156,r2736.php?Lang=zh-tw" target="_blank" rel="noopener">
+        <span class="src">講座報導｜2026 Taiwan GIS Day</span>
+        <h4>從「會動的地圖」到防災行動：三維數位孿生如何支援韌性國土？</h4>
+        <div class="who">興創知能 黃瑞賢部長｜與談：郭俊麟</div>
+        <ul><li>數位孿生四層架構：資料、開放格式、AI 分析、CesiumJS 展示</li><li>臺北市地震災損推估、玉里地震建模、山域救援三維系統</li><li>花蓮 EDP 緊急應變系統與 Human in the loop</li></ul>
+        <div class="think">讀時想想：「防災的最後一里路不是地圖，而是行動」——數位孿生如何接上這一里路？</div>
+        <span class="go">閱讀全文 ↗</span>
+      </a>
+    </div>
+
+    <h3>可以動手試試的資源</h3>
+    <div class="tools">
+      <a href="https://arcg.is/1z5TPm2" target="_blank" rel="noopener"><b>馬太鞍溪堰塞湖故事地圖 ↗</b>看 GIS 如何在災時整合資料</a>
+      <a href="https://copilot.map.net.tw" target="_blank" rel="noopener"><b>地圖小幫手 MapCopilot ↗</b>以提問搜尋日治時期等歷史地圖圖層</a>
+      <a href="https://openmuseum.tw/muse/exhibition/18189db07e91e6a6597a14b179e0540c" target="_blank" rel="noopener"><b>開放博物館線上展 ↗</b>地理資訊數位加值與地理人工智慧發展計畫</a>
+      <a href="https://jinlinkuo.github.io/hualien-election-2026/" target="_blank" rel="noopener"><b>花蓮縣長選舉互動地圖 ↗</b>AI 代理人協作製圖的實例</a>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEW -->
+<section id="review" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">05</div><div class="sec-kicker">AFTER CLASS</div><h2>課後研讀：關鍵詞彙、自我檢測與思考題</h2></div>
+
+    <h3 style="margin-top:0">關鍵詞彙</h3>
+    <div class="gloss">
+      <details><summary>GIS（地理資訊系統）</summary><p>擷取、儲存、管理、分析與展示空間資料的系統與方法。核心在於以「圖層」與「屬性」描述世界，並分析其空間關係。</p></details>
+      <details><summary>GeoAI（地理人工智慧）</summary><p>結合 AI 與地理空間資料、方法的領域。本講座將其分為感知與預測、操作與代理、知識與地方三種功能取向。</p></details>
+      <details><summary>AI for GIS</summary><p>以 AI 強化 GIS 的資料處理，例如影像辨識、自動數化、資料清理與地圖製作；目前發展相對成熟。</p></details>
+      <details><summary>GIS for AI</summary><p>以 GIS 的空間知識支援 AI 推理，讓 AI 理解距離、鄰近、可達性、上下游與時空變化；仍在發展中。</p></details>
+      <details><summary>AI-ready 資料</summary><p>具備清楚標籤、詮釋資料（metadata）、穩定編碼與更新機制，可供 AI 可靠讀取與推理的資料。</p></details>
+      <details><summary>GeoPackage（.gpkg）</summary><p>OGC 制定的開放式空間資料容器格式，可在單一檔案中保存幾何、屬性與座標資訊。它是容器，不保證資料品質。</p></details>
+      <details><summary>代理式 GIS（Agentic GIS）</summary><p>由 AI 代理人規劃任務並呼叫 GIS 工具完成分析與製圖，需驗證其自動化流程並保留處理紀錄。</p></details>
+      <details><summary>幻覺（Hallucination）／視覺合理性</summary><p>生成式 AI 產生看似合理但不正確的內容；在地圖上可能表現為錯置的道路、流域、聚落或地名。</p></details>
+      <details><summary>故事地圖（StoryMap）</summary><p>結合地圖、影像、文字與時間軸的敘事型網頁，適合在災時快速發布與持續更新情資。</p></details>
+      <details><summary>SAR（合成孔徑雷達）</summary><p>主動式雷達遙測，可穿透雲霧、不受日夜影響，適合颱風豪雨期間的地表與淹水監測。</p></details>
+      <details><summary>數位孿生（Digital Twin）</summary><p>整合地形、三維建物、影像與即時感測資料，隨時間更新的「會動的地圖」，用於模擬與預測。</p></details>
+      <details><summary>SIP4D</summary><p>日本跨機關災害資訊流通的基盤，以「資訊管線」連接各單位資料庫，支援災時資訊共享。</p></details>
+      <details><summary>SOCDA</summary><p>日本防災對話系統，讓居民透過聊天介面接收資訊並回報災情，由 AI 協助分類彙整。</p></details>
+      <details><summary>Human in the loop（人在迴路中）</summary><p>在 AI 流程中保留人類查核、判斷與授權的環節；風險越高，介入程度與責任要求越高。</p></details>
+      <details><summary>SLA（服務等級協議）</summary><p>明定資料或服務的更新頻率、品質水準與責任界線的協議；日本 GeoAI 研究會第 4 回的討論重點之一。</p></details>
+      <details><summary>VGI（志願地理資訊）</summary><p>由公民自願提供的地理資訊，例如災情回報、照片與位置，可補充官方資料的不足。</p></details>
+    </div>
+
+    <h3>自我檢測（5 題）</h3>
+    <div class="quiz" id="quiz"></div>
+    <p class="score" id="score"></p>
+
+    <h3>延伸思考題（可作為課後心得的切入點）</h3>
+    <div class="card reflect">
+      <ol>
+        <li>請以生成式 AI 繪製一張你熟悉地點（家鄉、校園或部落）的地圖，再與 Google 地圖或政府圖資比對。哪些地方「畫得漂亮卻不正確」？請從地理正確性、製圖表達、資料溯源、人機責任四個面向檢討。</li>
+        <li>假設颱風來襲，你所住的村里需要撤離。除了最近的避難所，你會考慮哪些條件？哪些資訊存在於 GIS 圖層，哪些只存在於居民的生活經驗中？</li>
+        <li>日本將 GeoAI 的人介入程度分為四級。請舉一個花蓮的防災任務，說明它適合哪一級，以及錯誤時應由誰負責。</li>
+        <li>「通用 AI 知道很多，但不一定懂花蓮。」你認為哪些地方知識最需要被整理成 AI 可讀的資料？整理時應注意哪些倫理與隱私問題？</li>
+        <li>當任何人都能生成地圖時，你認為自己應該培養哪些「驗證、解釋與創造新應用」的能力？</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDES -->
+<section id="slides">
+  <div class="wrap">
+    <div class="sec-head"><div class="sec-no">06</div><div class="sec-kicker">SLIDE ARCHIVE</div><h2>演講投影片</h2></div>
+    <p>共 44 頁，依單元分類。點選縮圖放大，可用鍵盤 ← → 切換、Esc 關閉。</p>
+    <div class="gtabs" id="gtabs">
+      <button class="on" data-f="all">全部</button>
+      <button data-f="p1">一、AI 如何繪製地圖</button>
+      <button data-f="p2">二、GeoAI 理論與實務</button>
+      <button data-f="p3">三、AI for GIS → GIS for AI</button>
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p style="font-family:var(--serif);font-size:19px;color:#fff;margin-bottom:6px">從地圖工具到地方智慧：GeoAI 理論、實務與日本防災治理的啟示</p>
+    <p>國立東華大學通識課程「AI 未來應用與趨勢探索：洄瀾的智慧未來」專題演講｜講者：郭俊麟（國立東華大學臺灣文化學系副教授）</p>
+    <p>本網站內容依講者簡報及花蓮縣政府 GeoAI 教育訓練紀錄整理，投影片與插畫著作權屬講者所有，僅供教學研讀使用。延伸學習文章版權屬各原刊載單位。</p>
+    <p>相關單位：<a href="https://ts.ndhu.edu.tw/" target="_blank" rel="noopener">國立東華大學臺灣文化學系</a></p>
+  </div>
+</footer>
+
+<a href="#top" class="toTop" id="toTop" aria-label="回到頁首">↑</a>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="投影片放大檢視">
+  <button class="x" aria-label="關閉">✕</button>
+  <button class="pv" aria-label="上一張">‹</button>
+  <img alt="">
+  <button class="nx" aria-label="下一張">›</button>
+  <div class="cap"></div>
+</div>
+
+<script>
+(function(){
+  /* ---------- map modes ---------- */
+  const modes=[
+    {name:'文字生成 Text-to-Image',src:'依文字描述直接生成地圖影像',role:'影像生成者',ctl:1,risk:4,
+     note:'地理幻覺風險高。示範：以文字描述生成「淡江大橋完成後的路線地圖」，畫面生動，但道路、地名與相對位置並無資料約束。',slide:'map-02',cap:'文字生圖示範：淡江大橋'},
+    {name:'參考地圖轉繪 Image-to-Image',src:'既有地圖（例如 Google 地圖截圖）',role:'風格轉換者',ctl:2,risk:3,
+     note:'AI 依既有地圖轉換風格，但可能發生空間變形：道路、界線、地名與比例可能在重繪中被改變。',slide:'map-04',cap:'參考地圖轉繪：淡江大橋'},
+    {name:'GIS × AI 協作 GIS-assisted Cartography',src:'GIS 確立的向量／圖層資料',role:'視覺設計顧問',ctl:3,risk:2,
+     note:'GIS 確立資料，AI 輔助設計；需控制視覺加工的程度。示範：〈壽豐鄉文化資產類型及分布位置圖〉由 GIS 底圖出發，AI 協助美化版面。',slide:'map-05',cap:'GIS×AI：壽豐鄉文化資產分布圖'},
+    {name:'代理式 GIS Agentic GIS',src:'開放資料與 GIS 工具（由 AI 代理人呼叫）',role:'流程執行者',ctl:3,risk:2,
+     note:'AI 代理人呼叫 GIS 工具完成空間處理與製圖輸出，需驗證自動化流程。示範：在 QGIS 中以 AI 外掛下載國土測繪中心機場資料、轉換座標並完成符號化。',slide:'map-06',cap:'Agentic GIS：QGIS 中的 AI 代理'}
+  ];
+  const panel=document.getElementById('modePanel');
+  const meter=(n,cls)=>'<div class="meter '+(cls||'')+'">'+[1,2,3,4].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</div>';
+  function renderMode(i){
+    const m=modes[i];
+    panel.innerHTML='<div><h4 style="font-family:var(--serif);font-size:22px;margin-bottom:14px">'+m.name+'</h4><dl>'+
+      '<dt>資料來源</dt><dd>'+m.src+'</dd><dt>AI 角色</dt><dd>'+m.role+'</dd>'+
+      '<dt>人類控制</dt><dd>'+meter(m.ctl,'ctl')+'</dd><dt>空間失真風險</dt><dd>'+meter(m.risk)+'</dd>'+
+      '<dt>說明</dt><dd>'+m.note+'</dd></dl></div>'+
+      '<figure class="slide" data-src="slides/'+m.slide+'.webp"><img src="slides/thumb/'+m.slide+'.webp" alt="'+m.cap+'"><figcaption><span>'+m.cap+'</span><span>點選放大</span></figcaption></figure>';
+    bindFigs(panel);
+  }
+  document.querySelectorAll('.modes button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-selected','false'));
+    b.setAttribute('aria-selected','true');renderMode(+b.dataset.mode);
+  }));
+
+  /* ---------- shelter ---------- */
+  document.querySelectorAll('.toggle button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.toggle button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    const full=b.dataset.view==='full';
+    document.querySelectorAll('#shelterTbl tr.x').forEach(r=>r.classList.toggle('hide',!full));
+    const v=document.getElementById('verdict');
+    v.className='verdict '+(full?'b':'a');
+    v.textContent=full?'判斷：A 暫不適合前往；B 雖然較遠，但路線可達、相對安全且容量充足——較適合。分析結果仍取決於資料是否即時，並須人工判斷。':'判斷：前往 A 避難所（距離最近）';
+  }));
+
+  /* ---------- levels ---------- */
+  const lv=[
+    {t:'Level 1｜自動辨識',r:25,ex:'衛星影像中的崩塌地辨識、建物物件偵測、從公文或表格抽取地址。',h:'規則明確、容易驗證；仍需抽樣檢核並留意資料時間與解析度。'},
+    {t:'Level 2｜分析與提示',r:50,ex:'淹水潛勢與保全對象套疊、偵測異常的雨量站數據、推薦可能的分析方法。',h:'AI 提示，人判讀；須說明資料來源與方法限制。'},
+    {t:'Level 3｜決策支援',r:75,ex:'比較多種撤離情境、避難收容與物資配置建議。',h:'涉及生命安全與資源分配：AI 提出方案，由具權責者查證、判斷並作成正式決定，保存完整紀錄。'},
+    {t:'Level 4｜自律執行',r:100,ex:'自動更新圖層與產出例行地圖、代理操作電腦與帳號。',h:'僅適用於低風險且規則清楚的任務；須明確授權範圍與權限控管，不可將帳號與資料的完整權限直接交付。'}
+  ];
+  const ld=document.getElementById('levelDetail');
+  function renderLv(i){
+    document.querySelectorAll('#ladder button').forEach(b=>b.classList.toggle('on',+b.dataset.lv===i));
+    const L=lv[i];
+    ld.innerHTML='<h4 style="font-family:var(--serif);font-size:21px">'+L.t+'</h4><div class="note">自動化程度／所需責任要求</div><div class="risk"><i style="width:'+L.r+'%"></i></div><p><b>花蓮情境舉例：</b>'+L.ex+'</p><p style="margin:0"><b>人工介入：</b>'+L.h+'</p>';
+  }
+  document.querySelectorAll('#ladder button').forEach(b=>b.addEventListener('click',()=>renderLv(+b.dataset.lv)));
+  renderLv(2);
+
+  /* ---------- quiz ---------- */
+  const Q=[
+    {q:'下列哪一種 AI 製圖模式，最能保留可檢查的幾何與屬性資料？',o:['文字生成（Text-to-Image）','參考地圖轉繪（Image-to-Image）','GIS × AI 協作（GIS 確立資料，AI 輔助設計）','以上皆相同'],a:2,e:'GIS 資料約束路徑由 GIS 確立資料、渲染成圖，AI 只提供風格建議，因此幾何與屬性仍可檢查。'},
+    {q:'「GIS for AI」最主要的意涵是？',o:['用 AI 加速自動數化','讓 GIS 成為 AI 理解空間關係與地方脈絡的知識基盤','用 AI 生成更漂亮的地圖','以 AI 取代 GIS 軟體'],a:1,e:'GIS for AI 指以空間知識（距離、可達性、上下游、時空變化、地方脈絡）支援 AI 推理。'},
+    {q:'依講座內容，花蓮災害應變中「有資料卻用不上」的三個關鍵問題，不包括下列何者？',o:['找得到嗎？（可發現性）','夠新嗎？（時效性）','用得上嗎？（可用性）','夠漂亮嗎？（視覺性）'],a:3,e:'資料治理的三問是可發現性、時效性與可用性。'},
+    {q:'日本 SIP4D 主要解決的問題是？',o:['沒有任何防災系統','各機關系統彼此不相通，資訊無法流通','缺少衛星影像','居民不會使用手機'],a:1,e:'SIP4D 的核心不是一張總圖，而是可持續運作的跨機關資訊管線（Information Pipeline）。'},
+    {q:'關於 AI 在防災決策中的角色，下列敘述何者最符合本講座觀點？',o:['AI 準確率夠高時，可直接發布撤離命令','AI 是智慧幕僚，協助整理、分析與提出方案；高風險決策由權責人員判斷並負責','AI 只能用來畫地圖','人工檢核只是形式上的確認按鈕'],a:1,e:'講座強調應分清 AI 的能力、操作權限、分析結果與法定行政責任；對高風險決策而言，人類判斷不能只是形式上的確認按鈕。'}
+  ];
+  const qz=document.getElementById('quiz');let done=0,right=0;
+  Q.forEach((it,i)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML='<h4>Q'+(i+1)+'. '+it.q+'</h4><div class="opts">'+it.o.map((o,j)=>'<button data-j="'+j+'">'+String.fromCharCode(65+j)+'. '+o+'</button>').join('')+'</div><div class="fb"></div>';
+    d.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+      if(d.dataset.done)return;d.dataset.done=1;done++;
+      const j=+b.dataset.j;const ok=j===it.a;if(ok)right++;
+      b.classList.add(ok?'right':'wrong');d.querySelectorAll('button')[it.a].classList.add('right');
+      const fb=d.querySelector('.fb');fb.innerHTML=(ok?'<b style="color:var(--teal)">答對了。</b> ':'<b style="color:var(--coral)">再想想。</b> ')+it.e;fb.classList.add('show');
+      if(done===Q.length)document.getElementById('score').textContent='得分：'+right+' / '+Q.length+(right===Q.length?'——空間推理能力滿點。':'——可回到上方對應段落再讀一次。');
+    }));
+    qz.appendChild(d);
+  });
+
+  /* ---------- gallery ---------- */
+  const titles={
+    'map-01':'四種製圖模式','map-02':'文字生圖示範：淡江大橋','map-03':'參考：Google 地圖','map-04':'參考地圖轉繪：淡江大橋','map-05':'GIS×AI：壽豐鄉文化資產分布圖','map-06':'代理式 GIS：QGIS 中的 AI','map-07':'2026 花蓮縣長選舉地圖','map-08':'與 AI 代理人協作的製圖紀錄','map-09':'地圖畫得漂亮就代表正確嗎？','map-10':'從 AI 畫地圖到 AI 使用地理資訊製圖',
+    'geoai-01':'從地圖工具到地方智慧','geoai-02':'什麼是 GeoAI？','geoai-03':'傳統 GIS 教學的三大模組','geoai-04':'GeoAI 的學習地圖','geoai-05':'GeoAI 的三個功能取向','geoai-06':'感知與監測','geoai-07':'從歷史地圖判釋到 AI 智慧搜尋','geoai-08':'開放博物館線上展','geoai-09':'操作代理：太魯閣步道','geoai-10':'Taipei GPS Art','geoai-11':'為什麼通用 AI 不一定懂花蓮？','geoai-12':'《續修吉安鄉志》的數位應用','geoai-13':'第二部分：GeoAI 進入花蓮防災現場','geoai-14':'災害現場真正缺少的','geoai-15':'從災情資料到可行動的地圖','geoai-16':'有資料，為什麼仍然用不上？','geoai-17':'最近的避難所，不一定最適合','geoai-18':'精確座標之外的地方知識','geoai-19':'決策支援，而非答案機器','geoai-20':'第三部分：從 AI for GIS 到 GIS for AI','geoai-21':'GeoAI 的發展轉向','geoai-22':'防災 GeoAI 的五個難題','geoai-23':'日本防災 AI 的發展','geoai-24':'SIP4D','geoai-25':'SOCDA','geoai-26':'SIP4D-GAI','geoai-27':'2026 年 GeoAI 研究會','geoai-28':'第 1 回：理解空間關係','geoai-29':'第 2 回：人介入程度','geoai-30':'第 3 回：治理核心','geoai-31':'第 4 回：最低要求','geoai-32':'從哪裡受災到誰需要什麼','geoai-33':'AI 是智慧幕僚，不是決策者','geoai-34':'讓 GeoAI 走向在地行動'};
+  const all=Object.keys(titles);
+  const group=k=>k.startsWith('map')?'p1':(+k.split('-')[1]<=19?'p2':'p3');
+  const gal=document.getElementById('gallery');
+  let current=all;
+  function renderGal(f){
+    current=all.filter(k=>f==='all'||group(k)===f);
+    gal.innerHTML=current.map((k,i)=>'<button data-i="'+i+'" title="'+titles[k]+'"><img src="slides/thumb/'+k+'.webp" alt="'+titles[k]+'" loading="lazy"><span>'+(k.startsWith('map')?'AI製圖 ':'GeoAI ')+'P.'+(+k.split('-')[1])+'</span></button>').join('');
+    gal.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>openLb(current,+b.dataset.i)));
+  }
+  document.querySelectorAll('#gtabs button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('#gtabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderGal(b.dataset.f);
+  }));
+  renderGal('all');
+
+  /* ---------- lightbox ---------- */
+  const lb=document.getElementById('lb'),lbi=lb.querySelector('img'),cap=lb.querySelector('.cap');
+  let lbList=[],lbIdx=0;
+  function show(){const k=lbList[lbIdx];lbi.src='slides/'+k+'.webp';lbi.alt=titles[k]||'';cap.textContent=(titles[k]||'')+'（'+(lbIdx+1)+' / '+lbList.length+'）';}
+  function openLb(list,i){lbList=list;lbIdx=i;show();lb.classList.add('open');document.body.style.overflow='hidden';}
+  function closeLb(){lb.classList.remove('open');document.body.style.overflow='';}
+  lb.querySelector('.x').onclick=closeLb;
+  lb.querySelector('.pv').onclick=e=>{e.stopPropagation();lbIdx=(lbIdx-1+lbList.length)%lbList.length;show();};
+  lb.querySelector('.nx').onclick=e=>{e.stopPropagation();lbIdx=(lbIdx+1)%lbList.length;show();};
+  lb.addEventListener('click',e=>{if(e.target===lb)closeLb();});
+  document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowRight')lb.querySelector('.nx').click();if(e.key==='ArrowLeft')lb.querySelector('.pv').click();});
+  function bindFigs(root){root.querySelectorAll('figure.slide').forEach(f=>{f.onclick=()=>{const k=f.dataset.src.replace('slides/','').replace('.webp','');openLb([k],0);};});}
+  bindFigs(document);
+  renderMode(0);
+
+  /* ---------- nav / progress ---------- */
+  const links=[...document.querySelectorAll('nav.top li a')];
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  const prog=document.getElementById('progress'),tt=document.getElementById('toTop');
+  function onScroll(){
+    const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight);prog.style.width=(p*100)+'%';
+    tt.classList.toggle('show',h.scrollTop>800);
+    let idx=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<120)idx=i;});
+    links.forEach((a,i)=>a.classList.toggle('active',i===idx));
+    if(idx>=0&&idx!==window.__lastIdx){window.__lastIdx=idx;const a=links[idx];const ul=a.closest('ul');if(ul.scrollWidth>ul.clientWidth){ul.scrollTo({left:a.offsetLeft-40,behavior:'smooth'});}}
+  }
+  let tick=false;window.addEventListener('scroll',()=>{if(!tick){requestAnimationFrame(()=>{onScroll();tick=false;});tick=true;}});
+  onScroll();
+})();
+</script>
+</body>
+</html>
